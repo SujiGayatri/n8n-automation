@@ -1,0 +1,193 @@
+{
+  "name": "AI Lead Summary Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-summary",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d37be9ae-7c0a-4444-a189-5c24b522ed76",
+      "name": "Webhook",
+      "webhookId": "d33875ab-a7e0-4020-ac40-975fe120949b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst leads =\n  input.body?.leads ||\n  input.leads ||\n  input.data?.leads;\n\nif (!Array.isArray(leads) || leads.length === 0) {\n  throw new Error(\n    `No leads found. Received input:\\n${JSON.stringify(input, null, 2)}`\n  );\n}\n\nconst formattedLeads = leads\n  .map((lead, index) => {\n    return `${index + 1}. ${lead.name} (${lead.email}) - Priority: ${lead.priority}`;\n  })\n  .join(\"\\n\");\n\nconst prompt = `\nYou are a sales assistant.\n\nAnalyze these leads:\n\n${formattedLeads}\n\nGenerate:\n1. Total number of leads\n2. Count of HIGH, MEDIUM, and LOW priority leads\n3. Which leads need immediate follow-up\n4. Short sal es recommendation\n`;\n\nreturn [\n  {\n    json: {\n      prompt,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8ea52a3c-e8b1-45d2-a024-689f89f14fb8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OPEN_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"openrouter/free\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($json.prompt) }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "7bf9449f-b55d-45fb-83ab-d6b823644f8a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const summary = $json.choices[0].message.content\n  .replace(/(\\d+)\\.\\s/g, \"<br><br>$1. \")\n  .replace(/\\*\\s/g, \"<br>• \")\n  .trim();\n\nreturn [\n  {\n    json: {\n      summary\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "6b734787-326c-4ea7-a77a-cbbed6368fb8",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n{\n  success: true,\n  summary: $json.summary\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "abdd3a55-5769-4dfe-8cd0-dee91dad1a4a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sendTo": "kadiyalasujigayatri@gmail.com",
+        "subject": "=Daily Lead Summary",
+        "message": "={{ $json.summary }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "d24ba675-8baa-4498-806d-80172e819980",
+      "name": "Send a message",
+      "webhookId": "5f4c5509-c46d-4090-9555-e233f7374886",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jgT9lBFyMbrlfy0t",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8e31a731-5e00-4603-aa0c-2f389efe8ceb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ddeadf976fe7edbf071f885ecb8b67f7e98bd113a13360d7faddb02b9f03604d"
+  },
+  "nodeGroups": [],
+  "id": "YM4UYi9eASOicpX2",
+  "tags": []
+}

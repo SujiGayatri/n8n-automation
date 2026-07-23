@@ -1,0 +1,349 @@
+{
+  "name": "Day 5 - Smart Lead Qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-qualification",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "570da12a-a38f-4195-a8b1-2a6c30182758",
+      "name": "Webhook",
+      "webhookId": "f33597d1-b28f-419d-ab7a-b61edcd6ce8f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body;\nlet score = 0;\n// Rule 1\nif (input.service === \"AI Automation\") {\n  score += 30;\n}\n// Rule 2\nif (input.budget > 40000) {\n  score += 40;\n}\n// Rule 3\nif (input.company && input.company.trim() !== \"\") {\n  score += 20;\n}\n// Rule 4\nif (input.email.includes(\"@\")) {\n  score += 10;\n}\nlet priority = \"\";\nif (score >= 80) {\n  priority = \"HIGH\";\n} else if (score >= 50) {\n  priority = \"MEDIUM\";\n} else {\n  priority = \"LOW\";\n}\nreturn [\n  {\n    json: {\n      ...input,\n      leadScore: score,\n      priority\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8a7320a2-03b0-4418-bbc1-8257713cb036",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aa9dcd44-2dd0-4b3d-9280-d154dd25e742",
+                    "leftValue": "={{$json.priority}}",
+                    "rightValue": "MEDIUM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "bde5248e-c8c8-475c-9a0c-1e11814bd7a9",
+                    "leftValue": "={{$json.priority}}",
+                    "rightValue": "LOW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b67e30d7-0a3f-4051-9717-48894d2f8e70",
+                    "leftValue": "={{$json.priority}}",
+                    "rightValue": "HIGH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "cf13163c-c39e-4c82-9f91-8abe26404473",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "add917e5-e4a4-466d-a4a8-760e8c79b675",
+              "name": "action",
+              "value": "Immediate follow-up required",
+              "type": "string"
+            },
+            {
+              "id": "a147682a-6258-44a0-8fc4-5ae98a2bb966",
+              "name": "team",
+              "value": "sales",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -176
+      ],
+      "id": "a2ff4833-dadf-40d5-97d2-4d66b9c5c3fd",
+      "name": "High Priority"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "af908556-b791-402c-942b-99db92b847c2",
+              "name": "action",
+              "value": "send within 24 hours",
+              "type": "string"
+            },
+            {
+              "id": "1db7cc58-82b2-4048-b2ad-ae4bd0035c80",
+              "name": "team ",
+              "value": "sales",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "b666d732-9c1b-4469-8d48-f94148a725cb",
+      "name": "Medium Priority"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bc86f147-03d1-4eb5-b24e-5fde7570157e",
+              "name": "action",
+              "value": "Added to Newsletter",
+              "type": "string"
+            },
+            {
+              "id": "b9213094-7cc2-4f6f-9075-ff12dd5c6d70",
+              "name": "team",
+              "value": "Marketing",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        176
+      ],
+      "id": "f3b420ae-1cad-44ae-b440-68b7a099430e",
+      "name": "Low Priority"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"HIGH\",\n  \"message\": \"Immediate Follow-up Required\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        832,
+        -176
+      ],
+      "id": "c7a15e23-99e0-4285-b1d4-fab18c9dc66c",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"MEDIUM\",\n  \"message\": \"Follow up within 24 hours\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        832,
+        0
+      ],
+      "id": "a436f01d-f31d-4a4c-b0af-d97cade5b94a",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"LOW\",\n  \"message\": \"Added to newsletter\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        832,
+        176
+      ],
+      "id": "462677bd-b403-4c21-8f5f-f726874f22a8",
+      "name": "Respond to Webhook2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Medium Priority",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Low Priority",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "High Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Priority": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Medium Priority": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Low Priority": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e45c80df-092e-4149-8e00-ab4925c84e5e",
+  "meta": {
+    "instanceId": "ddeadf976fe7edbf071f885ecb8b67f7e98bd113a13360d7faddb02b9f03604d"
+  },
+  "nodeGroups": [],
+  "id": "KLOycFXHl5CxSqza",
+  "tags": []
+}

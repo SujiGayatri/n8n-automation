@@ -1,0 +1,108 @@
+{
+  "name": "Day 1 - Data Flow Practice",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "326a7c23-55a6-4842-8aec-7c654b56edd3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "95208f31-4c86-4589-8d72-95f05d56ad7d",
+              "name": "customer",
+              "value": "Gayatri",
+              "type": "string"
+            },
+            {
+              "id": "61a3e00d-8788-4ed1-9808-b2f6f1fb288a",
+              "name": "product",
+              "value": "Laptop",
+              "type": "string"
+            },
+            {
+              "id": "f39b59f3-7a2b-4c56-bff9-b247ac8d2233",
+              "name": "price",
+              "value": 75000,
+              "type": "number"
+            },
+            {
+              "id": "6fbf7036-8724-4228-bb7d-b80c8ff07d4d",
+              "name": "quantity",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "82ce3740-d724-413b-a659-4a947c8a7cd9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nlet subtotal = data.price * data.quantity;\nlet tax = subtotal * 0.18;\nlet total = subtotal + tax;\nreturn [\n  {\n    json: {\n      customer: `${data.customer}`,\n      product: `${data.product}`,\n      subtotal: subtotal,\n      tax: tax,\n      total: total,\n      message: `Gayatri ordered ${data.quantity} ${data.product}`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4075d4c0-f79e-4d3d-981e-2dd49fff3e37",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4c9d4782-ed3f-449e-9301-4da72cadbe83",
+  "meta": {
+    "instanceId": "ddeadf976fe7edbf071f885ecb8b67f7e98bd113a13360d7faddb02b9f03604d"
+  },
+  "nodeGroups": [],
+  "id": "IFnUnClgtfbjY7yt",
+  "tags": []
+}

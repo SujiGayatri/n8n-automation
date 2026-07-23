@@ -1,0 +1,114 @@
+{
+  "name": "Day 3 - GitHub Profile Analyzer",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ab5c04a-f97d-4da4-aa40-d5c9c0193d23",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c623981c-a43f-4835-ba40-cee96ce18490",
+              "name": "username",
+              "value": "SujiGayatri",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c4e78df7-eeaf-4bb4-b3cf-e34312dd4e22",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/users/{{$json.username}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "ab080c2e-2fdf-4bcf-914d-88bb86a4ac8a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nlet status = \"\";\nlet followers = \"\";\nif (data.public_repos >= 50) {\n  status = \"Legendary Developer\";\n} else if (data.public_repos >= 10) {\n  status = \"Active Developer\";\n} else {\n  status = \"Growing Developer\";\n}\n\nif (data.followers>=1000){\n  followers=\"Popular Developer\";\n}else if (data.followers>=100){\n  followers = \"Active community member\";\n}else{\n  followers = \"Growing Community\"\n}\nfunction generateAge(createdAtString){\n  let createdDate = new Date(createdAtString);\n  let currentDate = new Date();\n\n  let age=currentDate.getFullYear()-createdDate.getFullYear();\n  const monthDiff = currentDate.getMonth() - createdDate.getMonth();\n  if (monthDiff < 0 || (monthDiff === 0 && currentDate.getDate() <  createdDate.getDate())) {\n    age--;\n  }\n  return age;\n}\nreturn [\n  {\n    json: {\n      developer: data.name,\n      username: data.login,\n      profileUrl: data.html_url,\n      publicRepositories: data.public_repos,\n      accountAge: generateAge(data.created_at),\n      followers: followers,\n      following: data.following,\n      accountCreated: data.created_at,\n      status: status\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "a39c81b7-f385-40cb-958f-48af0d3859dd",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dad42435-ccb7-4435-8d61-738292892f8c",
+  "meta": {
+    "instanceId": "ddeadf976fe7edbf071f885ecb8b67f7e98bd113a13360d7faddb02b9f03604d"
+  },
+  "nodeGroups": [],
+  "id": "lVJQYyj9fgKZH8Tn",
+  "tags": []
+}

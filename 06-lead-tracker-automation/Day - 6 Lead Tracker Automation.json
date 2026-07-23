@@ -1,0 +1,191 @@
+{
+  "name": "Day - 6 Lead Tracker Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-tracker",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "85543bea-6585-4193-bac0-47f8375bd548",
+      "name": "Webhook",
+      "webhookId": "b3325e9e-9483-4122-a1d6-09fb16134235"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body;\n\nif (!input.name || !input.email) {\n  throw new Error(\"Name and Email are required.\");\n}\n\nreturn [\n  {\n    json: {\n      Name: input.name,\n      Email: input.email,\n      Company: input.company || \"\",\n      Priority: input.priority || \"LOW\",\n      Date: new Date().toLocaleString(\"en-IN\", {\n        timeZone: \"Asia/Kolkata\"\n      })\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2e7b700b-df5c-464f-91a9-47fe8990d1a9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n{\n  success: true,\n  message: \"Lead stored successfully.\",\n  lead: {\n    name: $json.Name,\n    email: $json.Email,\n    company: $json.Company,\n    priority: $json.Priority\n  }\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        624,
+        0
+      ],
+      "id": "617b9d02-58c2-4a11-96b8-e0d090ead6a1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1U5Jn892GaVJvFxsfRL1BWypUf6_AZLoWDkZU76ohJZQ",
+          "mode": "list",
+          "cachedResultName": "Lead Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U5Jn892GaVJvFxsfRL1BWypUf6_AZLoWDkZU76ohJZQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1U5Jn892GaVJvFxsfRL1BWypUf6_AZLoWDkZU76ohJZQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "Name": "{{$json.Name}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        0
+      ],
+      "id": "64adf056-723a-47b7-852b-8b57f724f5c7",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "R7e1DH7pKWHv7C9U",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4cfd5772-1c30-4131-bea8-279cbfd1f619",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ddeadf976fe7edbf071f885ecb8b67f7e98bd113a13360d7faddb02b9f03604d"
+  },
+  "nodeGroups": [],
+  "id": "85WVEIRvOlcHXSfO",
+  "tags": []
+}

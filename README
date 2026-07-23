@@ -1,0 +1,63 @@
+# n8n Automation Lab
+
+A collection of hands-on workflow automation projects built while learning n8n.
+
+## Projects
+
+### 01 Basic Data Workflow
+
+* Manual Trigger
+* Edit Fields
+* Code Node
+
+### 02 Smart Weather Decision
+
+* HTTP Request
+* Weather API
+* IF Node
+* Conditional Logic
+
+### 03 GitHub Profile Analyzer
+
+* GitHub API
+* Dynamic HTTP Requests
+* JavaScript Data Processing
+
+### 04 Developer Contact Automation
+
+* Webhooks
+* Email Automation
+* Validation
+
+### 05 Smart Lead Qualification
+
+* Webhooks
+* Lead Scoring
+* Conditional Routing
+* Email Notifications
+
+### 06 Lead Tracker Automation
+
+* Webhooks
+* Google Sheets Integration
+* JavaScript Validation
+* Lead Management
+* API Responses
+
+### 07 Bulk Lead Processor
+
+* Webhooks
+* Batch Processing
+* Loop Over Items
+* Google Sheets Integration
+* Bulk Data Automation
+
+### 08 AI Lead Summary Automation
+
+* AI Integration (OpenRouter LLM)
+* Prompt Engineering
+* Webhooks
+* HTTP Requests
+* Gmail Automation
+* AI-Generated Lead Summaries
+* Sales Reporting

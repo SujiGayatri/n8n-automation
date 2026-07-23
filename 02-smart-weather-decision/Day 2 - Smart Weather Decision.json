@@ -1,0 +1,212 @@
+{
+  "name": "Day 2 - Smart Weather Decision",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c08ed2c1-7aeb-465a-bc7e-9d2e6dcaab60",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "17.3850"
+            },
+            {
+              "name": "longitude",
+              "value": "78.4867"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7d96f909-485a-4acf-90ca-aad31fbe140d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "213df2bd-8468-4b96-8bb9-02f74cd444e7",
+              "leftValue": "={{ $json.current.temperature_2m }}",
+              "rightValue": 35,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        0
+      ],
+      "id": "dd324f0d-fc2f-44c8-bc0a-ff6ff042f163",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "186292bf-814a-44f8-8df0-7a83a58db57a",
+              "name": "status",
+              "value": "HOT",
+              "type": "string"
+            },
+            {
+              "id": "bef427c3-c56b-4be5-9aca-e260ba7926e0",
+              "name": "message",
+              "value": "High temperature detected. Stay hydrated and avoid prolonged outdoor activity.",
+              "type": "string"
+            },
+            {
+              "id": "7a952c1f-30ae-4681-87eb-d7f9b7e8963b",
+              "name": "recommendation",
+              "value": "Drink plenty of water and avoid going outside during peak afternoon hours.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "010f980c-0369-4d74-9476-f20207957c91",
+      "name": "Hot Alerts"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8c477db-c8da-4613-b826-81ba0dca67b9",
+              "name": "status",
+              "value": "NORMAL",
+              "type": "string"
+            },
+            {
+              "id": "2b3cdb5a-dd56-4598-b449-05f5cdbe9046",
+              "name": "message",
+              "value": "Weather conditions are currently moderate.",
+              "type": "string"
+            },
+            {
+              "id": "b2b6e3c5-dc18-4edb-88da-a151f7f7af86",
+              "name": "recommendations",
+              "value": "Enjoy your day and continue with normal outdoor activities.",
+              "type": "string"
+            },
+            {
+              "id": "50c28291-11d3-4c00-b86b-2e18e5a2d8e1",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        96
+      ],
+      "id": "93cdc97f-4c18-4d79-9a16-2594fff540e4",
+      "name": "Cool Alerts"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Hot Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cool Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c64ac5fe-8474-4fc9-9276-c7beebb2e704",
+  "meta": {
+    "instanceId": "ddeadf976fe7edbf071f885ecb8b67f7e98bd113a13360d7faddb02b9f03604d"
+  },
+  "nodeGroups": [],
+  "id": "llFWJYpgOGb5Ktgx",
+  "tags": []
+}

@@ -1,0 +1,19 @@
+{
+  "leads": [
+    {
+      "name": "Rahul",
+      "email": "rahul@example.com",
+      "priority": "HIGH"
+    },
+    {
+      "name": "Suji",
+      "email": "suji@gmail.com",
+      "priority": "MEDIUM"
+    },
+    {
+      "name": "John",
+      "email": "john@gmail.com",
+      "priority": "LOW"
+    }
+  ]
+}
